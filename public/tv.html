@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080919">
+  <title data-de="Couch Rocket Club · Himmel">Couch Rocket Club · TV View</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/tv.js"></script>
+</head>
+<body class="tv">
+  <canvas id="sky-backdrop" aria-hidden="true"></canvas>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <main>
+    <header class="tv-toolbar" id="hud">
+      <a class="brand" href="/" aria-label="Couch Rocket Club home" data-de-label="Couch Rocket Club Startseite"><span class="brand-mark" aria-hidden="true">✷</span><span class="brand-name">Couch Rocket Club<span class="brand-dot" aria-hidden="true">.</span></span></a>
+      <div class="top-actions tv-actions">
+        <button class="button subtle" id="volume" aria-pressed="false" data-de="Ton an">Sound on</button>
+        <button class="button subtle" id="finale">Finale</button>
+        <button class="button subtle" id="fullscreen" data-de="Vollbild">Fullscreen</button>
+        <button class="button subtle" id="hide" aria-label="Hide controls" data-de-label="Bedienleiste ausblenden">–</button>
+      </div>
+    </header>
+    <button class="button subtle show-hud" id="show" aria-label="Show controls" data-de-label="Bedienleiste einblenden" hidden>☰</button>
+    <div class="tv-welcome" id="welcome">
+      <div class="eyebrow"><span></span> COUCH ROCKET CLUB</div>
+      <h1><span data-de="Heute gehört">The sky</span><br><span data-de="der Himmel">is</span> <em data-de="euch.">yours.</em></h1>
+      <p data-de="Verbinde dein Tablet und zünde die erste Rakete.">Connect your tablet to launch your first rocket.</p>
+      <button class="button primary" id="demo" data-de="✦  Rakete testen">✦ &nbsp; Test a rocket</button>
+      <span class="key-tip" data-de="Auch mit der Leertaste">Spacebar also works</span>
+    </div>
+    <aside class="join" id="join">
+      <canvas id="qr" hidden aria-label="QR code for the launch pad" data-de-label="QR-Code zum Zündpult"></canvas>
+      <div class="join-copy">
+        <div class="connection"><i id="tv-dot"></i><span id="tv-status" data-de="Verbinde …">Connecting …</span></div>
+        <p data-de="Auf dem Tablet öffnen">Open on your tablet</p>
+        <a id="pad-url" href="/pad" target="_blank" rel="noopener" data-de="Zündpult öffnen ↗">Open launch pad ↗</a>
+        <select id="lan-address" aria-label="Choose a network address" data-de-label="Netzwerkadresse wählen" hidden></select>
+      </div>
+    </aside>
+    <div class="tv-caption" id="caption" aria-live="off"></div>
+  </main>
+</body>
+</html>
+

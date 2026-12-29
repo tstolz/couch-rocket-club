@@ -1,0 +1,472 @@
+[
+  {
+    "id": "gold",
+    "name": "Gold Peony",
+    "category": "klassisch",
+    "badge": "Golden rain",
+    "launch": {
+      "ascentDurationMs": 3945,
+      "curve": -0.13,
+      "whistlePitchHz": 380,
+      "trailColor": "#ffbd50"
+    },
+    "fuse": {
+      "burnDurationMs": 3066,
+      "sparkColor": "#ffe59f"
+    },
+    "explosion": {
+      "shape": "peony",
+      "palette": [
+        "#ffbd50",
+        "#ffe59f"
+      ],
+      "particleCount": 262,
+      "spread": 1,
+      "gravity": 0.65,
+      "drag": 0.41,
+      "boomIntensity": 0.68,
+      "crackling": false
+    },
+    "wrapperIndex": 0
+  },
+  {
+    "id": "silver",
+    "name": "Silver Chrysanthemum",
+    "category": "klassisch",
+    "badge": "Silver sparks",
+    "launch": {
+      "ascentDurationMs": 4268,
+      "curve": 0.12,
+      "whistlePitchHz": 409,
+      "trailColor": "#e2eeff"
+    },
+    "fuse": {
+      "burnDurationMs": 3168,
+      "sparkColor": "#a9bdfa"
+    },
+    "explosion": {
+      "shape": "chrysanthemum",
+      "palette": [
+        "#e2eeff",
+        "#a9bdfa",
+        "#ffffff"
+      ],
+      "particleCount": 276,
+      "spread": 1.18,
+      "gravity": 0.72,
+      "drag": 0.24,
+      "boomIntensity": 0.61,
+      "crackling": false
+    },
+    "wrapperIndex": 1
+  },
+  {
+    "id": "red",
+    "name": "Red and White Ring",
+    "category": "klassisch",
+    "badge": "Glowing ring",
+    "launch": {
+      "ascentDurationMs": 4040,
+      "curve": -0.07,
+      "whistlePitchHz": 438,
+      "trailColor": "#ff4767"
+    },
+    "fuse": {
+      "burnDurationMs": 3270,
+      "sparkColor": "#fff1d4"
+    },
+    "explosion": {
+      "shape": "ring",
+      "palette": [
+        "#ff4767",
+        "#fff1d4"
+      ],
+      "particleCount": 143,
+      "spread": 1.16,
+      "gravity": 0.54,
+      "drag": 0.32,
+      "boomIntensity": 0.64,
+      "crackling": false
+    },
+    "wrapperIndex": 2
+  },
+  {
+    "id": "willow",
+    "name": "Weeping Willow",
+    "category": "klassisch",
+    "badge": "Golden cascade",
+    "launch": {
+      "ascentDurationMs": 4477,
+      "curve": 0.17,
+      "whistlePitchHz": 467,
+      "trailColor": "#ffb34f"
+    },
+    "fuse": {
+      "burnDurationMs": 3398,
+      "sparkColor": "#ffe1a0"
+    },
+    "explosion": {
+      "shape": "willow",
+      "palette": [
+        "#ffb34f",
+        "#ffe1a0",
+        "#f17b37"
+      ],
+      "particleCount": 276,
+      "spread": 1.02,
+      "gravity": 1.19,
+      "drag": 0.33,
+      "boomIntensity": 0.53,
+      "crackling": false
+    },
+    "wrapperIndex": 3
+  },
+  {
+    "id": "salute",
+    "name": "Salute Flash",
+    "category": "klassisch",
+    "badge": "Starlight flash",
+    "launch": {
+      "ascentDurationMs": 3622,
+      "curve": -0.13,
+      "whistlePitchHz": 496,
+      "trailColor": "#ffffff"
+    },
+    "fuse": {
+      "burnDurationMs": 2990,
+      "sparkColor": "#dcecff"
+    },
+    "explosion": {
+      "shape": "salute",
+      "palette": [
+        "#ffffff",
+        "#dcecff",
+        "#ffdc9b"
+      ],
+      "particleCount": 82,
+      "spread": 0.9,
+      "gravity": 0.57,
+      "drag": 0.45,
+      "boomIntensity": 0.93,
+      "secondaryBurst": 1.2800000000000002,
+      "crackling": false
+    },
+    "wrapperIndex": 4
+  },
+  {
+    "id": "spiral",
+    "name": "Rainbow Spiral",
+    "category": "ausgefallen",
+    "badge": "Four colorful arms",
+    "launch": {
+      "ascentDurationMs": 4078,
+      "curve": 0.12,
+      "whistlePitchHz": 525,
+      "trailColor": "#ff608a"
+    },
+    "fuse": {
+      "burnDurationMs": 3628,
+      "sparkColor": "#ac76ff"
+    },
+    "explosion": {
+      "shape": "spiral",
+      "palette": [
+        "#ff608a",
+        "#ac76ff",
+        "#6cf6ed",
+        "#ffdd75"
+      ],
+      "particleCount": 185,
+      "spread": 1.07,
+      "gravity": 0.42,
+      "drag": 0.3,
+      "boomIntensity": 0.55,
+      "crackling": false
+    },
+    "wrapperIndex": 5
+  },
+  {
+    "id": "comet",
+    "name": "Neon Comet Swarm",
+    "category": "ausgefallen",
+    "badge": "Glowing trails",
+    "launch": {
+      "ascentDurationMs": 4078,
+      "curve": -0.07,
+      "whistlePitchHz": 554,
+      "trailColor": "#41edff"
+    },
+    "fuse": {
+      "burnDurationMs": 3296,
+      "sparkColor": "#5fe0ab"
+    },
+    "explosion": {
+      "shape": "comet",
+      "palette": [
+        "#41edff",
+        "#5fe0ab",
+        "#bc86ff"
+      ],
+      "particleCount": 138,
+      "spread": 1.15,
+      "gravity": 0.85,
+      "drag": 0.26,
+      "boomIntensity": 0.6,
+      "crackling": false
+    },
+    "wrapperIndex": 6
+  },
+  {
+    "id": "cross",
+    "name": "Double Crossette",
+    "category": "ausgefallen",
+    "badge": "Splitting stars",
+    "launch": {
+      "ascentDurationMs": 3888,
+      "curve": 0.17,
+      "whistlePitchHz": 583,
+      "trailColor": "#ff8163"
+    },
+    "fuse": {
+      "burnDurationMs": 3500,
+      "sparkColor": "#ff5eae"
+    },
+    "explosion": {
+      "shape": "crossette",
+      "palette": [
+        "#ff8163",
+        "#ff5eae",
+        "#ffdb87"
+      ],
+      "particleCount": 116,
+      "spread": 0.82,
+      "gravity": 0.59,
+      "drag": 0.22,
+      "boomIntensity": 0.62,
+      "secondaryBurst": 0.8960000000000001,
+      "crackling": false
+    },
+    "wrapperIndex": 7
+  },
+  {
+    "id": "palm",
+    "name": "Spark Palm",
+    "category": "ausgefallen",
+    "badge": "Glowing fronds",
+    "launch": {
+      "ascentDurationMs": 4078,
+      "curve": -0.13,
+      "whistlePitchHz": 612,
+      "trailColor": "#ffe078"
+    },
+    "fuse": {
+      "burnDurationMs": 3449,
+      "sparkColor": "#a8fa94"
+    },
+    "explosion": {
+      "shape": "palm",
+      "palette": [
+        "#ffe078",
+        "#a8fa94",
+        "#fff0cb"
+      ],
+      "particleCount": 144,
+      "spread": 1.07,
+      "gravity": 1.17,
+      "drag": 0.23,
+      "boomIntensity": 0.69,
+      "crackling": false
+    },
+    "wrapperIndex": 8
+  },
+  {
+    "id": "aurora",
+    "name": "Aurora Veil",
+    "category": "ausgefallen",
+    "badge": "Northern lights",
+    "launch": {
+      "ascentDurationMs": 4401,
+      "curve": 0.12,
+      "whistlePitchHz": 641,
+      "trailColor": "#4cffe5"
+    },
+    "fuse": {
+      "burnDurationMs": 3576,
+      "sparkColor": "#a787ff"
+    },
+    "explosion": {
+      "shape": "aurora",
+      "palette": [
+        "#4cffe5",
+        "#a787ff",
+        "#4fcbff"
+      ],
+      "particleCount": 290,
+      "spread": 1.16,
+      "gravity": 0.53,
+      "drag": 0.27,
+      "boomIntensity": 0.47,
+      "crackling": false
+    },
+    "wrapperIndex": 9
+  },
+  {
+    "id": "crackle",
+    "name": "Crackle Cloud",
+    "category": "batterie",
+    "badge": "Dancing sparks",
+    "launch": {
+      "ascentDurationMs": 3755,
+      "curve": -0.07,
+      "whistlePitchHz": 390,
+      "trailColor": "#ffc864"
+    },
+    "fuse": {
+      "burnDurationMs": 3092,
+      "sparkColor": "#ffedcd"
+    },
+    "explosion": {
+      "shape": "crackle",
+      "palette": [
+        "#ffc864",
+        "#ffedcd",
+        "#f5964e"
+      ],
+      "particleCount": 154,
+      "spread": 0.86,
+      "gravity": 0.97,
+      "drag": 0.45,
+      "boomIntensity": 0.62,
+      "secondaryBurst": 0.992,
+      "crackling": true
+    },
+    "wrapperIndex": 10
+  },
+  {
+    "id": "confetti",
+    "name": "Confetti Star",
+    "category": "ausgefallen",
+    "badge": "Soft pop",
+    "launch": {
+      "ascentDurationMs": 4021,
+      "curve": 0.17,
+      "whistlePitchHz": 419,
+      "trailColor": "#ffd467"
+    },
+    "fuse": {
+      "burnDurationMs": 3500,
+      "sparkColor": "#6feeed"
+    },
+    "explosion": {
+      "shape": "star",
+      "palette": [
+        "#ffd467",
+        "#6feeed",
+        "#ff8ac5",
+        "#a29bff"
+      ],
+      "particleCount": 134,
+      "spread": 0.96,
+      "gravity": 0.55,
+      "drag": 0.39,
+      "boomIntensity": 0.4,
+      "crackling": false
+    },
+    "wrapperIndex": 11
+  },
+  {
+    "id": "heart",
+    "name": "Heart of Light",
+    "category": "ausgefallen",
+    "badge": "Glowing heart",
+    "launch": {
+      "ascentDurationMs": 4154,
+      "curve": -0.13,
+      "whistlePitchHz": 448,
+      "trailColor": "#ff4c94"
+    },
+    "fuse": {
+      "burnDurationMs": 3551,
+      "sparkColor": "#ff9bb7"
+    },
+    "explosion": {
+      "shape": "heart",
+      "palette": [
+        "#ff4c94",
+        "#ff9bb7",
+        "#fff0ed"
+      ],
+      "particleCount": 165,
+      "spread": 1.02,
+      "gravity": 0.52,
+      "drag": 0.33,
+      "boomIntensity": 0.48,
+      "crackling": false
+    },
+    "wrapperIndex": 12
+  },
+  {
+    "id": "smile",
+    "name": "Sky Smile",
+    "category": "ausgefallen",
+    "badge": "Smiling face",
+    "launch": {
+      "ascentDurationMs": 3888,
+      "curve": 0.12,
+      "whistlePitchHz": 477,
+      "trailColor": "#ffe16a"
+    },
+    "fuse": {
+      "burnDurationMs": 3194,
+      "sparkColor": "#ffbd50"
+    },
+    "explosion": {
+      "shape": "smiley_geo",
+      "palette": [
+        "#ffe16a",
+        "#ffbd50",
+        "#fff0ab"
+      ],
+      "particleCount": 179,
+      "spread": 1.02,
+      "gravity": 0.5,
+      "drag": 0.34,
+      "boomIntensity": 0.42,
+      "crackling": false
+    },
+    "wrapperIndex": 13
+  },
+  {
+    "id": "finale",
+    "name": "Star Battery",
+    "category": "batterie",
+    "badge": "Three volleys",
+    "launch": {
+      "ascentDurationMs": 3964,
+      "curve": -0.07,
+      "whistlePitchHz": 506,
+      "trailColor": "#ffd272"
+    },
+    "fuse": {
+      "burnDurationMs": 3755,
+      "sparkColor": "#ff79a2"
+    },
+    "explosion": {
+      "shape": "battery",
+      "palette": [
+        "#ffd272",
+        "#ff79a2",
+        "#a5afff",
+        "#6eefd8"
+      ],
+      "particleCount": 199,
+      "spread": 1.03,
+      "gravity": 0.72,
+      "drag": 0.36,
+      "boomIntensity": 0.71,
+      "secondaryBurst": 1.04,
+      "crackling": true
+    },
+    "wrapperIndex": 14
+  }
+]
