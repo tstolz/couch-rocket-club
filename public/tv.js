@@ -3,9 +3,11 @@ import {FireworkAudio} from './audio.js';
 import {Sky} from './sky.js';
 import {paintQR} from './qr.js';
 import {tr} from './i18n.js';
+import {fullscreenButton} from './fullscreen.js';
 
 const link = new Link('tv');
 const audio = new FireworkAudio(get('volume'), 'tv');
+audio.enableByDefault();
 const sky = new Sky(get('sky'), get('sky-backdrop'), audio);
 const welcome = get('welcome');
 const caption = get('caption');
@@ -71,7 +73,7 @@ link.addEventListener('LAUNCH_ROCKET', async ({detail}) => {
 });
 
 async function demo() {
-  const presets = await presetsReady;
+  const [presets] = await Promise.all([presetsReady, audio.waitForUnlock()]);
   const preset = presets[demoIndex++ % presets.length];
   launch(preset, clock() + 70, link.requestId(), 'local');
 }
@@ -79,18 +81,10 @@ async function demo() {
 get('demo').addEventListener('click', demo);
 get('hide').addEventListener('click', () => { hudVisible = false; visibility(); });
 get('show').addEventListener('click', () => { hudVisible = true; visibility(); });
-get('fullscreen').addEventListener('click', async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {
-    caption.textContent = tr('You can also enter fullscreen from the browser menu.', 'Vollbild geht auch über das Browsermenü.');
-    clearTimeout(captionTimer);
-    captionTimer = setTimeout(() => { caption.textContent = ''; }, 3200);
-  }
-});
-document.addEventListener('fullscreenchange', () => {
-  get('fullscreen').textContent = document.fullscreenElement ? tr('Exit fullscreen', 'Vollbild aus') : tr('Fullscreen', 'Vollbild');
+fullscreenButton(get('fullscreen'), () => {
+  caption.textContent = tr('You can also enter fullscreen from the browser menu.', 'Vollbild geht auch über das Browsermenü.');
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(() => { caption.textContent = ''; }, 3200);
 });
 document.addEventListener('keydown', event => {
   if (event.repeat || event.target.closest('button, a, select, input')) return;
@@ -103,7 +97,7 @@ get('finale').addEventListener('click', async () => {
   finaleRunning = true;
   const button = get('finale');
   button.disabled = true;
-  const presets = await presetsReady;
+  const [presets] = await Promise.all([presetsReady, audio.waitForUnlock()]);
   const sequence = ['gold', 'red', 'aurora', 'silver', 'spiral', 'willow', 'confetti', 'finale'];
   sequence.forEach((id, i) => setTimeout(() => {
     launch(presets.find(p => p.id === id), clock() + 90, link.requestId(), 'local');

@@ -111,6 +111,10 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
     linear-gradient(180deg, #3d2933 5%, #634336 87%, #654133 88%, #9c6849 100%);
   box-shadow: inset 8px 0 16px #21141b85, inset -8px 0 16px #21141b85, inset 0 6px 15px #1f101771;
 }
+.shelf:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-inline: 21%;
+}
 .shelf::after {
   content: "";
   position: absolute;
@@ -160,12 +164,10 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
 .pad-footer { margin-top: 1.25rem; font-size: .79rem; color: var(--muted); }
 .pad-footer a { text-underline-offset: .3em; }
 #stage-message span { display: block; margin-bottom: .15em; color: #ffcc78; font: 700 2.3em/1 "Segoe UI Symbol", sans-serif; }
-.workshop-top, .workshop-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.workshop-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .mode { display: inline-flex; gap: .5rem; align-items: center; font-size: .87rem; min-height: 44px; cursor: pointer; }
 .mode input { accent-color: var(--gold); width: 1.1rem; height: 1.1rem; }
-.workshop-heading { margin: 1.25rem 0 1rem; }
-.workshop-heading h1 { font-size: clamp(2.5rem, 5vw, 4.1rem); }
-#instruction { min-height: 1.5em; }
+#instruction { margin: .85rem 0 .65rem; min-height: 1.5em; }
 #stage { width: 100%; height: clamp(320px, 55svh, 620px); position: relative; border: 1px solid #514156; border-radius: 20px; overflow: hidden; background: radial-gradient(ellipse at 46% 52%, #33233c, #191728 72%); user-select: none; touch-action: none; }
 #match-scene { display: block; width: 100%; height: 100%; touch-action: none; }
 #stage-labels { pointer-events: none; position: absolute; inset: 0; color: #f0cfa6; font-size: clamp(.52rem, 1.4vw, .71rem); font-weight: 750; letter-spacing: .12em; }
@@ -175,7 +177,27 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
 #progress { position: absolute; left: 5%; right: 5%; bottom: 4%; height: 4px; background: #ffffff22; border-radius: 2px; pointer-events: none; }
 #progress-bar { height: 100%; width: 100%; background: var(--gold); border-radius: 2px; transform-origin: left center; }
 #stage-message { position: absolute; top: 9%; right: 6%; left: 6%; text-align: center; font-size: clamp(1.1rem, 4vw, 2.5rem); font-family: Georgia, serif; color: #fff1d2; text-shadow: 0 2px 10px #18101a; pointer-events: none; }
-.workshop-footer { margin-top: 1rem; flex-wrap: wrap; }
+#again { margin-top: 1rem; }
+.fullscreen-icon {
+  width: 44px;
+  padding-inline: 0;
+  font: 1.24rem/1 "Segoe UI Symbol", sans-serif;
+}
+.fullscreen-icon[aria-pressed="true"] { color: var(--gold); }
+.pad-message {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 1.15rem;
+  transform: translateX(-50%);
+  max-width: min(90vw, 35rem);
+  margin: 0;
+  padding: .56rem .875rem;
+  color: var(--ink);
+  background: #211e2c;
+  border: 1px solid #69536f;
+  border-radius: 12px;
+}
 .tv, .home { overflow: hidden; background: #080919; }
 #sky-backdrop, #sky, #home-art { position: fixed; inset: 0; width: 100%; height: 100%; }
 .tv-toolbar { position: fixed; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: clamp(.7rem, 2.3vw, 2rem); gap: .7rem; }
@@ -209,7 +231,9 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
 @media (max-width: 380px) {
   .topbar { padding-inline: .72rem; }
   .top-actions { gap: .4rem; }
-  .topbar .connection { font-size: .73rem; }
+  .topbar .connection { font-size: .73rem; white-space: normal; }
+  .topbar #sound { padding-inline: .62rem; }
+  .workshop-top .button { padding-inline: .58rem; white-space: normal; line-height: 1.15; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }

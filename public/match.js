@@ -77,6 +77,10 @@ export class MatchGame {
   setState(state, message = instructions[state], now = performance.now()) {
     this.state = state;
     this.matchLit = state === 'IGNITING' || state === 'BURNING' || state === 'CONTACT';
+    if (state === 'IGNITING') {
+      this.matchLitAt = now;
+      if (this.audio.enabled) this.stopSizzle = this.audio.matchSizzle();
+    }
     if (!this.matchLit) this.stopMatchSizzle();
     this.since = now;
     this.message = message;
@@ -241,7 +245,7 @@ export class MatchGame {
     if (this.state === 'CONTACT') progress = (now - this.since) / holdTime;
     if (this.state === 'FUSE_LIGHTING') progress = (now - this.since) / this.preset.fuse.burnDurationMs;
     if (this.matchLit && this.audio.enabled && !this.stopSizzle) {
-      this.stopSizzle = this.audio.matchSizzle();
+      this.stopSizzle = this.audio.matchSizzle(Math.max(0, now - this.matchLitAt) / 1000);
     }
     this.onState(this.state, this.message, progress);
     this.paint(now);

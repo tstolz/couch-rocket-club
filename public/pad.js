@@ -3,9 +3,21 @@ import {FireworkAudio} from './audio.js';
 import {shelfArt, wrapper} from './firework-art.js';
 import {MatchGame} from './match.js';
 import {tr} from './i18n.js';
+import {fullscreenButton} from './fullscreen.js';
 
 const link = new Link('pad');
 const audio = new FireworkAudio(get('sound'));
+audio.enableByDefault();
+
+const fullscreenMessage = get('fullscreen-message');
+let fullscreenTimer;
+fullscreenButton(get('pad-fullscreen'), () => {
+  fullscreenMessage.textContent = tr('Fullscreen is unavailable in this browser.',
+    'Vollbild ist in diesem Browser nicht verfügbar.');
+  fullscreenMessage.hidden = false;
+  clearTimeout(fullscreenTimer);
+  fullscreenTimer = setTimeout(() => { fullscreenMessage.hidden = true; }, 3800);
+}, true);
 const shelves = get('shelves');
 const kidMode = get('kid-mode');
 const storage = get('storage');
@@ -107,7 +119,7 @@ const presets = await presetsReady;
 
 function selectFirework(preset) {
   chosen = preset;
-  audio.click();
+  audio.waitForUnlock().then(() => audio.click());
   get('tap-hint').hidden = true;
   storage.hidden = true;
   workshop.hidden = false;

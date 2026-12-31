@@ -15,8 +15,10 @@
     <div class="top-actions">
       <span class="connection"><i id="connection-dot"></i><span id="connection-text" data-de="Verbinde …">Connecting …</span></span>
       <button id="sound" class="button subtle" aria-pressed="false" data-de="Ton an">Sound on</button>
+      <button id="pad-fullscreen" class="button subtle fullscreen-icon" type="button" aria-label="Fullscreen" data-de-label="Vollbild" aria-pressed="false">⛶</button>
     </div>
   </header>
+  <p id="fullscreen-message" class="pad-message" role="status" hidden></p>
   <main class="pad-main">
     <section id="storage" aria-labelledby="storage-title">
       <h1 id="storage-title" class="sr-only" data-de="Such dir ein Feuerwerk aus">Pick a firework</h1>
@@ -31,22 +33,17 @@
     <section id="workshop" hidden>
       <div class="workshop-top">
         <button id="back" class="button subtle" data-de="‹  Zurück">‹ &nbsp; Back</button>
+        <button id="easy" class="button subtle" data-de="Hilfe beim Zünden">Help me light it</button>
         <label class="mode"><input id="kid-mode" type="checkbox" checked><span data-de="Kindermodus">Kids mode</span></label>
       </div>
-      <div class="workshop-heading">
-        <h1 data-de="Dein Feuerwerk">Your firework</h1>
-        <p id="instruction" aria-live="polite"></p>
-      </div>
+      <p id="instruction" aria-live="polite"></p>
       <div id="stage">
         <canvas id="match-scene" aria-label="Match: swipe from the bright mark along the strip, hold briefly, then drag to the fuse" data-de-label="Streichholz: von der hellen Markierung über den Reibestreifen wischen, kurz halten und zur Zündschnur ziehen"></canvas>
         <div id="stage-labels" aria-hidden="true"><span data-de="✦  ZÜNDSCHNUR">✦ &nbsp; FUSE</span><span data-de="REIBESTREIFEN  →">STRIKING STRIP &nbsp; →</span></div>
         <div id="progress" hidden><div id="progress-bar"></div></div>
         <div id="stage-message" hidden><span aria-hidden="true">↗</span><div data-de="Schau zum Fernseher!">Look at the TV!</div></div>
       </div>
-      <div class="workshop-footer">
-        <button id="easy" class="button subtle" data-de="Hilfe beim Zünden">Help me light it</button>
-        <button id="again" class="button primary" data-de="Noch eins? →" hidden>Another one? →</button>
-      </div>
+      <button id="again" class="button primary" data-de="Noch eins? →" hidden>Another one? →</button>
     </section>
   </main>
 </body>

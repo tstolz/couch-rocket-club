@@ -468,5 +468,70 @@
       "crackling": true
     },
     "wrapperIndex": 14
+  },
+  {
+    "id": "dragon",
+    "name": "Ember Dragon",
+    "badge": "A roar in the sky",
+    "category": "ausgefallen",
+    "wrapperIndex": 15,
+    "launch": {
+      "ascentDurationMs": 4110,
+      "curve": -0.11,
+      "whistlePitchHz": 402,
+      "trailColor": "#ff873c"
+    },
+    "fuse": {
+      "burnDurationMs": 3380,
+      "sparkColor": "#ffd47a"
+    },
+    "explosion": {
+      "shape": "dragon",
+      "palette": [
+        "#ff873c",
+        "#ffd47a",
+        "#9fe095",
+        "#ffeeca"
+      ],
+      "particleCount": 365,
+      "spread": 1.03,
+      "gravity": 0.67,
+      "drag": 0.34,
+      "boomIntensity": 0.94,
+      "crackling": true
+    }
+  },
+  {
+    "id": "unicorn",
+    "name": "Star Unicorn",
+    "badge": "Rainbow stardust",
+    "category": "ausgefallen",
+    "wrapperIndex": 16,
+    "launch": {
+      "ascentDurationMs": 3980,
+      "curve": 0.09,
+      "whistlePitchHz": 589,
+      "trailColor": "#ffbaff"
+    },
+    "fuse": {
+      "burnDurationMs": 3380,
+      "sparkColor": "#c1b6ff"
+    },
+    "explosion": {
+      "shape": "unicorn",
+      "palette": [
+        "#ffbaff",
+        "#c1b6ff",
+        "#8ef4fe",
+        "#ffe59a",
+        "#fff6f5"
+      ],
+      "particleCount": 286,
+      "spread": 0.91,
+      "gravity": 0.2,
+      "drag": 0.27,
+      "boomIntensity": 0.72,
+      "crackling": true
+    }
   }
 ]

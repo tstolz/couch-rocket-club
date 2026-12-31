@@ -34,7 +34,7 @@ python3 server.py
 
 1. Connect the laptop to your TV over HDMI. Open the [TV view](http://localhost:8765/tv) on the laptop, move it to the TV, and choose **Fullscreen**.
 2. On the tablet, scan the QR code on the TV or open the tablet address printed in the server window. If several addresses are listed, pick the one for the network both devices are using. If Windows asks for firewall access, allow Python on **private networks**.
-3. Choose **Sound on** on both devices and start with the volume low. Use **–** to hide the TV controls. To try the whole setup on one computer, open the [TV view](http://localhost:8765/tv) and the [launch pad](http://localhost:8765/pad) in separate windows.
+3. Sound is on by default. Some browsers wait for the first tap or click on each device. Use **Sound on** to enable it manually and **Sound off** to mute it. The tablet has its own **Fullscreen** button (⛶). Start with the volume low. Use **–** to hide the TV controls. To try the whole setup on one computer, open the [TV view](http://localhost:8765/tv) and the [launch pad](http://localhost:8765/pad) in separate windows.
 
 Each screen follows its browser’s preferred language. German browser settings show the German interface. All other languages use English.
 

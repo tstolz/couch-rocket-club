@@ -16,7 +16,9 @@ const wrappers = [
   ['#bb9255', '#fde2a9', '#60503d', 'dash', tr('Gold rocket with light dashes', 'Goldene Rakete mit hellen Strichen')],
   ['#70a4a7', '#f2e7cb', '#3c5a62', 'dots', tr('Mint rocket with dots', 'Mintfarbene Rakete mit Punkten')],
   ['#ce685d', '#fff2c7', '#733f49', 'grid', tr('Coral checkered rocket', 'Korallenrote Rakete mit Karos')],
-  ['#b86b54', '#ffd69a', '#66413b', 'grid', tr('Firework battery in a rust-colored box', 'Feuerwerksbatterie in einer rotbraunen Schachtel')]
+  ['#b86b54', '#ffd69a', '#66413b', 'grid', tr('Firework battery in a rust-colored box', 'Feuerwerksbatterie in einer rotbraunen Schachtel')],
+  ['#56876b', '#efc175', '#304d40', 'grid', tr('Green dragon rocket', 'Grüne Drachenrakete')],
+  ['#a575b8', '#ffe1fb', '#5a4579', 'band', tr('Pastel unicorn rocket', 'Pastellfarbene Einhornrakete')]
 ];
 
 export function wrapper(index) {
@@ -197,6 +199,74 @@ function emblem(ctx, x, y, radius, style, shape) {
   ctx.restore();
 }
 
+function creatureRocket(ctx, style, dragon) {
+  const [ink, light, dark] = style;
+  ctx.fillStyle = dragon ? '#75504b' : '#f495c6';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (dragon) {
+    ctx.moveTo(-14, -58);
+    ctx.lineTo(-38, -75);
+    ctx.quadraticCurveTo(-34, -60, -43, -51);
+    ctx.quadraticCurveTo(-25, -54, -33, -29);
+    ctx.lineTo(-13, -39);
+  } else {
+    ctx.moveTo(-9, -103);
+    ctx.bezierCurveTo(-44, -98, -19, -67, -34, -54);
+    ctx.bezierCurveTo(-44, -37, -23, -29, -11, -56);
+    ctx.lineTo(3, -95);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-20, -65, 40, 65, 7);
+  ctx.clip();
+  paper(ctx, -20, -65, 40, 65, style);
+  ctx.restore();
+
+  ctx.fillStyle = light;
+  ctx.beginPath();
+  ctx.moveTo(-14, -92);
+  ctx.lineTo(-25, dragon ? -119 : -110);
+  ctx.quadraticCurveTo(-8, -112, -5, -96);
+  if (!dragon) {
+    ctx.lineTo(7, -103);
+    ctx.lineTo(16, -131);
+    ctx.lineTo(21, -98);
+  } else {
+    ctx.lineTo(5, -114);
+    ctx.lineTo(12, -97);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  const head = ctx.createLinearGradient(-24, -98, 26, -68);
+  head.addColorStop(0, ink);
+  head.addColorStop(.68, light);
+  head.addColorStop(1, dragon ? '#e5a564' : '#ffeaf8');
+  ctx.fillStyle = head;
+  ctx.beginPath();
+  ctx.moveTo(-21, -66);
+  ctx.quadraticCurveTo(-27, -98, -5, -102);
+  ctx.quadraticCurveTo(13, -102, 20, -87);
+  ctx.quadraticCurveTo(36, -89, 34, -76);
+  ctx.quadraticCurveTo(29, -65, 12, -70);
+  ctx.quadraticCurveTo(-3, -58, -21, -66);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dark;
+  ctx.beginPath();
+  ctx.arc(10, -86, 3.4, 0, TAU);
+  ctx.moveTo(28.5, -81);
+  ctx.arc(27, -81, 1.5, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#fff4ce';
+  ctx.fillRect(10, -88, 1.5, 1.5);
+}
+
 export function drawFirework(ctx, x, y, size, angle, preset) {
   const style = wrapper(preset.wrapperIndex);
   const [ink, highlight, shade] = style;
@@ -243,6 +313,12 @@ export function drawFirework(ctx, x, y, size, angle, preset) {
     stick.addColorStop(.45, '#e1b779');
     stick.addColorStop(1, '#83533a');
     ctx.fillStyle = stick;
+    if (preset.explosion.shape === 'dragon' || preset.explosion.shape === 'unicorn') {
+      ctx.fillRect(-3, -9, 6, 95);
+      creatureRocket(ctx, style, preset.explosion.shape === 'dragon');
+      ctx.restore();
+      return;
+    }
     const index = preset.wrapperIndex;
     const proportions = [1.08, .84, 1.19, .9, .78, .97, .87, 1.17, 1.05, .86, 1, 1.09, 1.2, 1.04][index];
     const body = [66, 76, 57, 72, 81, 61, 75, 58, 68, 78, 64, 61, 57, 69][index];
@@ -300,8 +376,8 @@ export function drawFirework(ctx, x, y, size, angle, preset) {
 export function shelfArt(canvas, preset) {
   fitCanvas(canvas, (ctx, width, height) => {
     const battery = preset.category === 'batterie';
-    const scale = Math.min(height / (battery ? 104 : 221), width / (battery ? 124 : 93));
-    const angle = battery ? 0 : [-.12, .10, -.04, .13, -.09, .04, -.11, .13, -.06, -.05, 0, .08, -.04, .11][preset.wrapperIndex];
+    const scale = Math.min(height / (battery ? 104 : preset.wrapperIndex >= 15 ? 233 : 221), width / (battery ? 124 : 93));
+    const angle = battery ? 0 : [-.12, .10, -.04, .13, -.09, .04, -.11, .13, -.06, -.05, 0, .08, -.04, .11, 0, -.07, .08][preset.wrapperIndex];
     const x = width * .5;
     const floor = height * .95;
     const shadow = ctx.createRadialGradient(x, 0, 0, x, 0, Math.max(12, width * .38));

@@ -34,7 +34,7 @@ python3 server.py
 
 1. Verbinde den Laptop per HDMI mit dem Fernseher. Öffne auf dem Laptop die [TV-Ansicht](http://localhost:8765/tv) und zeige sie auf dem Fernseher. Über **Vollbild** nutzt du den ganzen Bildschirm.
 2. Scanne mit dem Tablet den QR-Code am Fernseher oder öffne die Tablet-Adresse, die im Startfenster steht. Falls mehrere Adressen angezeigt werden, wähle die des gemeinsamen Heimnetzes. Falls Windows nach einer Firewall-Freigabe fragt, erlaube Python den Zugriff in **privaten Netzwerken**.
-3. Aktiviere **Ton an** auf beiden Geräten und stell die Lautstärke zuerst leise ein. Mit **–** blendest du die Bedienelemente am Fernseher aus. Zum Testen auf einem einzigen Gerät kannst du die [TV-Ansicht](http://localhost:8765/tv) und das [Zündpult](http://localhost:8765/pad) in getrennten Fenstern öffnen.
+3. Der Ton ist standardmäßig eingeschaltet. Manche Browser warten auf das erste Tippen oder Klicken auf jedem Gerät. Mit **Ton an** kannst du den Ton vorher freigeben, mit **Ton aus** schaltest du ihn stumm. Das Tablet hat eine eigene **Vollbild**-Taste (⛶). Stell die Lautstärke zuerst leise ein. Mit **–** blendest du die Bedienelemente am Fernseher aus. Zum Testen auf einem einzigen Gerät kannst du die [TV-Ansicht](http://localhost:8765/tv) und das [Zündpult](http://localhost:8765/pad) in getrennten Fenstern öffnen.
 
 Jede Ansicht richtet sich nach der bevorzugten Sprache des Browsers. Bei Deutsch erscheint die Oberfläche auf Deutsch. Für alle anderen Sprachen wird Englisch verwendet.
 

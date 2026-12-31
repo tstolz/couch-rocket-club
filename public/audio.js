@@ -1,5 +1,6 @@
 import {clamp, clock} from './core.js';
 import {tr} from './i18n.js';
+import {sparkActivity, SPARK_DELAY, SPARK_EMISSION} from './burst-sparks.js';
 
 const SILENCE = 0.0001;
 const HANDOFF_SECONDS = 1.18;
@@ -56,7 +57,29 @@ export class FireworkAudio {
     compressor.connect(makeup).connect(peakGuard).connect(context.destination);
   }
 
-  async enable() {
+  enableByDefault() {
+    this.gestureUnlock = new AbortController();
+    const start = event => {
+      if (!event.isTrusted || event.repeat || this.button.contains(event.target)) return;
+      this.enable();
+    };
+    const options = {capture: true, signal: this.gestureUnlock.signal};
+    document.addEventListener('click', start, options);
+    document.addEventListener('keydown', start, options);
+    this.enable();
+  }
+
+  enable() {
+    this.wantsSound = true;
+    this.activation = this.resume();
+  }
+
+  async waitForUnlock() {
+    if (this.enabled || !this.wantsSound || !this.activation) return;
+    await Promise.race([this.activation, new Promise(resolve => setTimeout(resolve, 140))]);
+  }
+
+  async resume() {
     try {
       if (!this.context) {
         this.context = new (window.AudioContext || window.webkitAudioContext)();
@@ -77,15 +100,19 @@ export class FireworkAudio {
         }
       }
       await this.context.resume();
+      if (!this.wantsSound) return;
       this.enabled = this.context.state === 'running';
+      if (this.enabled) this.gestureUnlock?.abort();
       this.setButton(this.enabled ? tr('Sound off', 'Ton aus') : tr('Sound on', 'Ton an'));
       this.level(this.enabled ? this.playbackLevel : SILENCE);
     } catch {
-      this.setButton(tr('Retry sound', 'Ton erneut versuchen'));
+      if (this.wantsSound) this.setButton(tr('Retry sound', 'Ton erneut versuchen'));
     }
   }
 
   mute() {
+    this.wantsSound = false;
+    this.gestureUnlock?.abort();
     this.enabled = false;
     this.setButton(tr('Sound on', 'Ton an'));
     this.level(SILENCE);
@@ -112,46 +139,51 @@ export class FireworkAudio {
   strike(success) {
     if (!this.enabled) return;
     const time = this.context.currentTime;
-    this.noise('bandpass', 2080, .85, success ? .22 : .092, success ? .22 : .14,
+    this.noise('bandpass', 2080, .85, success ? .144 : .092, success ? .22 : .14,
       time, this.master, .007);
-    this.noise('bandpass', 3550, .7, .093, .14, time + .041);
-    if (success) {
-      this.noise('highpass', 980, .7, .29, .094, time + .075);
-      this.noise('bandpass', 1420, 1.15, .16, .046, time + .103);
-    }
+    this.noise('bandpass', 3550, .7, .073, .12, time + .026);
   }
 
-  matchSizzle() {
+  matchSizzle(elapsed = 0) {
     const c = this.context;
     const time = c.currentTime;
+    if (elapsed < .075) {
+      // The match lights once, with a bright snap and a short breath of flame.
+      this.noise('bandpass', 4150, .64, .105, .68, time, this.master, .0015);
+      this.noise('bandpass', 1570, .62, .168, .25, time + .008, this.master, .008);
+    }
+
     const source = c.createBufferSource();
     source.buffer = this.noiseBuffer;
     source.loop = true;
-    const filter = c.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 2810;
-    filter.Q.value = .65;
-    const texture = c.createGain();
-    texture.gain.value = .12;
-    const flicker = c.createOscillator();
-    flicker.frequency.value = 9.3;
-    const depth = c.createGain();
-    depth.gain.value = .056;
-    flicker.connect(depth).connect(texture.gain);
+    const flame = c.createBiquadFilter();
+    flame.type = 'bandpass';
+    flame.Q.value = .63;
+    const heat = Math.exp(-elapsed / .21);
+    flame.frequency.setValueAtTime(1260 + 2690 * heat, time);
+    flame.frequency.setTargetAtTime(1260, time, .21);
 
+    // Keep the flame airy and steady after the ignition noise settles.
     const level = this.levelNode(SILENCE);
-    source.connect(filter).connect(texture).connect(level);
-    level.gain.setTargetAtTime(.42, time, .048);
+    source.connect(flame).connect(level);
+    level.gain.setValueAtTime(SILENCE, time);
+    level.gain.linearRampToValueAtTime(.038 + .042 * heat, time + .038);
+    level.gain.setTargetAtTime(.038, time + .038, .24);
     source.start(time, Math.random());
-    flicker.start(time);
     source.addEventListener('ended', () => level.disconnect(), {once: true});
 
     return () => {
       const now = c.currentTime;
-      level.gain.cancelAndHoldAtTime(now);
-      level.gain.setTargetAtTime(SILENCE, now, .025);
+      const gain = level.gain;
+      if (typeof gain.cancelAndHoldAtTime === 'function') {
+        gain.cancelAndHoldAtTime(now);
+      } else {
+        const current = gain.value;
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(current, now);
+      }
+      gain.setTargetAtTime(SILENCE, now, .025);
       source.stop(now + .14);
-      flicker.stop(now + .14);
     };
   }
 
@@ -307,13 +339,16 @@ export class FireworkAudio {
     panner.connect(this.master);
     const power = secondary ? intensity * .54 : intensity;
     const sample = this.samples.get('boom');
-    const bed = sample ? .43 : 1;
+    const bed = sample ? .63 : 1;
     if (sample) {
-      const level = this.levelNode((.77 + intensity * .64) * (secondary ? .52 : 1), panner);
+      const level = this.levelNode((.90 + intensity * .72) * (secondary ? .52 : 1), panner);
       const rate = 1.095 - intensity * .14 + (Math.random() - .5) * .052;
       this.playBuffer(sample, time, level, rate).addEventListener('ended', () => level.disconnect(), {once: true});
     }
-    this.tone('sine', 105, 43, .48, .46 * power * bed, time + .009, panner);
+    // The pressure pulse and short mid-bass body carry the bang on TV speakers.
+    this.tone('sine', 122, 49, .49, .58 * power * bed, time + .007, panner);
+    this.noise('bandpass', 265, .94, .36, 1.04 * power, time + .006, panner, .008);
+    this.noise('bandpass', 1880, .63, .096, .36 * power, time, panner, .003);
     if (!sample) this.noise('bandpass', 1560, .63, .18, .46 * power, time, panner, .003);
     this.noise('lowpass', 280, .75, .93, .97 * power * bed, time + .013, panner, .022);
     this.noise('bandpass', 440, .71, .40, .46 * power * bed, time + .025, panner);
@@ -321,14 +356,95 @@ export class FireworkAudio {
     for (const [delay, level, cutoff] of [[.11,.36,580], [.25,.24,420], [.46,.15,335], [.78,.075,265]]) {
       this.noise('lowpass', cutoff, .74, .34 + delay * .43, level * power * bed * echoLevel, time + delay, panner);
     }
-    const sparks = crackling ? 26 : secondary ? 2 : 5;
-    for (let i = 0; i < sparks; i++) {
-      this.noise('bandpass', 1250 + 2200 * Math.random(), .68, .035 + Math.random() * .08,
-        (.045 + Math.random() * .105) * power, time + .25 + Math.random() * 1.42, panner, .002);
-    }
     const tailDuration = sample ? Math.max(1.25, sample.duration / .9 - .68) : 1.25;
-    this.noise('lowpass', 150, .69, tailDuration, .085 * power * bed, time + .68, panner)
-      .source.addEventListener('ended', () => panner.disconnect(), {once: true});
+    const rumble = this.noise('lowpass', 150, .69, tailDuration, .085 * power * bed, time + .68, panner);
+    const sizzle = this.burstSizzle(time + SPARK_DELAY * .55, power, crackling, panner);
+    let tails = 2;
+    const release = () => {
+      if (--tails === 0) panner.disconnect();
+    };
+    rumble.source.addEventListener('ended', release, {once: true});
+    sizzle.addEventListener('ended', release, {once: true});
+  }
+
+  burstSizzle(time, power, crackling, output) {
+    const c = this.context;
+    const duration = SPARK_EMISSION + .35;
+    const level = Math.sqrt(power);
+    const source = c.createBufferSource();
+    source.buffer = this.noiseBuffer;
+    source.loop = true;
+
+    const hiss = c.createBiquadFilter();
+    hiss.type = 'bandpass';
+    hiss.Q.value = .62;
+    hiss.frequency.setValueAtTime(4850, time);
+    hiss.frequency.exponentialRampToValueAtTime(2270, time + duration);
+    const hissGain = this.levelNode(SILENCE, output);
+    source.connect(hiss).connect(hissGain);
+
+    const ticks = c.createBiquadFilter();
+    ticks.type = 'bandpass';
+    ticks.frequency.value = crackling ? 1930 : 2680;
+    ticks.Q.value = .78;
+    const tickGain = this.levelNode(SILENCE, output);
+    source.connect(ticks).connect(tickGain);
+
+    const hissCurve = new Float32Array(220);
+    const tickCurve = new Float32Array(hissCurve.length);
+    for (let i = 0; i < hissCurve.length; i++) {
+      const t = duration * i / (hissCurve.length - 1);
+      const envelope = sparkActivity(t) * level;
+      const grain = .53 + Math.random() * .47;
+      const pop = Math.random() > (crackling ? .58 : .77) ? Math.random() ** 2 : 0;
+      hissCurve[i] = SILENCE + envelope * grain * (crackling ? .31 : .22);
+      tickCurve[i] = SILENCE + envelope * pop * (crackling ? .48 : .23);
+    }
+    hissGain.gain.setValueCurveAtTime(hissCurve, time, duration);
+    tickGain.gain.setValueCurveAtTime(tickCurve, time, duration);
+    source.start(time, Math.random());
+    source.stop(time + duration);
+    return source;
+  }
+
+  dragonRoar(startMs, pan, direction) {
+    if (!this.enabled) return;
+    const c = this.context;
+    const time = c.currentTime + Math.max(0, (startMs - clock()) / 1000);
+    const duration = 1.82;
+    const panner = c.createStereoPanner();
+    panner.pan.setValueAtTime(clamp(pan, -.8, .8), time);
+    panner.pan.linearRampToValueAtTime(direction * .92, time + duration);
+    panner.connect(this.master);
+    const mouth = c.createBiquadFilter();
+    mouth.type = 'bandpass';
+    mouth.Q.value = 1.65;
+    mouth.frequency.setValueAtTime(370, time);
+    mouth.frequency.exponentialRampToValueAtTime(780, time + .34);
+    mouth.frequency.exponentialRampToValueAtTime(290, time + duration);
+    const voice = c.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(67, time);
+    voice.frequency.exponentialRampToValueAtTime(102, time + .32);
+    voice.frequency.exponentialRampToValueAtTime(39, time + duration);
+    const flutter = c.createOscillator();
+    flutter.frequency.value = 23;
+    const depth = c.createGain();
+    depth.gain.value = 7.5;
+    flutter.connect(depth).connect(voice.frequency);
+    const level = this.levelNode(SILENCE, panner);
+    level.gain.setValueAtTime(SILENCE, time);
+    level.gain.linearRampToValueAtTime(.38, time + .205);
+    level.gain.linearRampToValueAtTime(.31, time + .78);
+    level.gain.exponentialRampToValueAtTime(SILENCE, time + duration);
+    voice.connect(mouth).connect(level);
+    this.noise('bandpass', 740, .85, 1.78, .65, time + .035, panner, .12);
+    this.noise('bandpass', 1740, .85, 1.43, .21, time + .12, panner, .11);
+    for (const oscillator of [voice, flutter]) {
+      oscillator.start(time);
+      oscillator.stop(time + duration);
+    }
+    voice.addEventListener('ended', () => panner.disconnect(), {once: true});
   }
 
   levelNode(value, output = this.master) {

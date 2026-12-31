@@ -1,4 +1,6 @@
 import {TAU, clamp, mix, fitCanvas, randomFrom, clock} from './core.js';
+import {dragonFrame, dragonPoint, dragonTarget, DRAGON_DELAY, DRAGON_END, unicornPoint} from './creatures.js';
+import {BurstSparks} from './burst-sparks.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rgbCache = new Map();
@@ -31,6 +33,11 @@ function vector(shape, i, count, rnd) {
   let magnitude = Math.sqrt(rnd());
   let x, y;
   switch (shape) {
+    case 'unicorn': {
+      const [x, y] = unicornPoint(phase);
+      return [x + jitter() * .25, y + jitter() * .25];
+    }
+    case 'dragon':
     case 'peony': {
       const depth = 2 * rnd() - 1;
       magnitude = Math.sqrt(1 - depth * depth) * (.83 + rnd() * .24);
@@ -112,20 +119,21 @@ function particles(explosion, seed, quantity = explosion.particleCount, phase = 
   const palette = explosion.palette;
   return Array.from({length: quantity}, (_, i) => {
     const [x, y] = vector(phase === 'split' ? 'ring' : type, i, quantity, rnd);
-    const long = ['willow', 'palm', 'aurora'].includes(type);
+    const long = ['willow', 'palm', 'aurora', 'unicorn'].includes(type);
     const colorIndex = type === 'spiral' ? i % 4 :
-      type === 'aurora' ? Math.floor(i / quantity * palette.length + rnd() * .55) % palette.length :
+      (type === 'aurora' || type === 'unicorn') ? Math.floor(i / quantity * palette.length + rnd() * .55) % palette.length :
       (i * 13 + Math.floor(rnd() * palette.length)) % palette.length;
+    const formation = type === 'dragon' && i % 7 !== 0 ? dragonPoint(i / quantity) : null;
     return {
-      x, y,
+      x, y, formation,
       color: rgb(palette[colorIndex]),
       size: .7 + rnd() * 1.4,
       life: (long ? 2.75 : 1.55) + rnd() * (long ? 1.55 : 1.13),
       tail: (long ? .36 : type === 'salute' ? .055 : .13) + rnd() * (long ? .36 : .15),
       shimmer: rnd() * 200,
       flash: rnd(),
-      drag: .86 + rnd() * .28,
-      drift: (rnd() - .22) * .063
+      drag: type === 'unicorn' ? .98 + rnd() * .04 : .86 + rnd() * .28,
+      drift: (rnd() - .22) * (type === 'unicorn' ? .012 : .063)
     };
   });
 }
@@ -158,6 +166,11 @@ function drawParticles(ctx, burst, t, scale, poster = false) {
   if (t < 0 || t > 4.65) return;
   const {x, y, explosion} = burst;
   const pixelScale = clamp(scale / 440, .56, 1.65);
+  const sparks = poster ? null : new BurstSparks(t / BLOOM_SPEED, scale);
+  const locate = (particle, birth) => {
+    const [dx, dy] = trajectory(particle, explosion, birth * BLOOM_SPEED, scale);
+    return [x + dx, y + dy];
+  };
   ctx.lineCap = 'round';
   for (const p of burst.particles) {
     if (t >= p.life) continue;
@@ -187,12 +200,79 @@ function drawParticles(ctx, burst, t, scale, poster = false) {
     ctx.globalAlpha = strength;
     ctx.drawImage(sparkTexture(fadingColor), endX - radius, endY - radius, radius * 2, radius * 2);
     ctx.globalAlpha = 1;
-    if (!poster && p.flash < .17 && age < .73) {
-      // Tiny secondary embers hang back from the hottest point.
-      ctx.fillStyle = 'rgba(255,176,88,' + strength * .40 + ')';
-      ctx.fillRect(x + px + Math.sin(p.shimmer) * dot * 2, y + py + dot * 1.8, .77, .77);
+    sparks?.scatter(p, locate, strength);
+  }
+  sparks?.draw(ctx);
+}
+
+function dragonLocation(p, burst, elapsed, scale, frame) {
+  const [dx, dy] = trajectory(p, burst.explosion, elapsed * BLOOM_SPEED, scale);
+  const x = burst.x + dx, y = burst.y + dy;
+  if (!p.formation) return [x, y];
+  const blend = clamp((elapsed - .11 - p.flash * .18) / .64);
+  const ease = blend * blend * (3 - 2 * blend);
+  const [tx, ty] = dragonTarget(p.formation, frame);
+  const grain = clamp(scale / 330, 1, 2.8);
+  return [mix(x, tx + Math.sin(p.shimmer) * grain, ease),
+    mix(y, ty + Math.cos(p.shimmer * 1.17) * grain, ease)];
+}
+
+function drawDragonParticles(ctx, burst, elapsed, scale, width, height, budget) {
+  if (elapsed >= DRAGON_END) return;
+  if (elapsed < .11 && budget >= burst.particles.length) {
+    drawParticles(ctx, burst, elapsed * BLOOM_SPEED, scale);
+    return;
+  }
+  const {x, y, particles} = burst;
+  const size = Math.min(scale * .225, height * .192, width * .132);
+  const previous = Math.max(0, elapsed - mix(.12, .036, clamp(elapsed / .88)));
+  const currentFrame = dragonFrame(elapsed, x, y, size, width, height);
+  const priorFrame = dragonFrame(previous, x, y, size, width, height);
+  const wakeAge = Math.max(0, elapsed - .22);
+  const wakeFrame = dragonFrame(wakeAge, x, y, size, width, height);
+  const stride = Math.max(1, particles.length / budget);
+  const pixelScale = clamp(scale / 470, .64, 1.6);
+  const sparks = new BurstSparks(elapsed, scale, budget < particles.length);
+  const locate = (particle, birth) => dragonLocation(particle, burst, birth, scale,
+    dragonFrame(birth, x, y, size, width, height));
+  ctx.lineCap = 'round';
+  for (let i = 0; i * stride < particles.length; i++) {
+    const index = Math.min(particles.length - 1, Math.floor((i + (i % 3) * .17) * stride));
+    const p = particles[index];
+    const shimmer = .58 + .42 * Math.sin(elapsed * (14 + p.flash * 13) + p.shimmer)**2;
+    const freeFade = clamp(1 - elapsed * BLOOM_SPEED / p.life)**1.35;
+    const part = p.formation?.part;
+    const light = p.formation ? (part === 'farWing' ? .61 : .94) * shimmer : freeFade * shimmer;
+    if (light < .035) continue;
+    const [ex, ey] = dragonLocation(p, burst, elapsed, scale, currentFrame);
+    const [px, py] = dragonLocation(p, burst, previous, scale, priorFrame);
+    const dot = pixelScale * p.size * (part === 'eye' ? 1.45 : .93);
+    const tint = part === 'eye' && elapsed > .58 ? '255,238,158' : p.color;
+    ctx.strokeStyle = 'rgba(' + tint + ',' + light * .56 + ')';
+    ctx.lineWidth = Math.max(.54, dot * .57);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.globalAlpha = light;
+    const radius = dot * 1.85 + .48;
+    ctx.drawImage(sparkTexture(tint), ex - radius, ey - radius, radius * 2, radius * 2);
+    ctx.globalAlpha = 1;
+
+    sparks.scatter(p, locate, light);
+    if (p.formation && p.flash < .16 && elapsed > DRAGON_DELAY) {
+      const [wx, wy] = dragonTarget(p.formation, wakeFrame);
+      const drift = Math.sin(p.shimmer) * size * .14;
+      const fall = (8 + p.size * 5) * pixelScale;
+      ctx.strokeStyle = 'rgba(255,154,66,' + shimmer * .31 + ')';
+      ctx.lineWidth = Math.max(.65, dot * .47);
+      ctx.beginPath();
+      ctx.moveTo(wx + drift, wy + fall);
+      ctx.lineTo(wx + drift - currentFrame.direction * size * .11, wy + fall + 4);
+      ctx.stroke();
     }
   }
+  sparks.draw(ctx);
 }
 
 function drawDenseParticles(ctx, burst, t, scale, budget) {
@@ -200,6 +280,11 @@ function drawDenseParticles(ctx, burst, t, scale, budget) {
   const cloud = burst.particles;
   const stride = Math.max(1, cloud.length / budget);
   const groups = new Map();
+  const sparks = new BurstSparks(t / BLOOM_SPEED, scale, true);
+  const locate = (p, birth) => {
+    const [dx, dy] = trajectory(p, explosion, birth * BLOOM_SPEED, scale);
+    return [x + dx, y + dy];
+  };
   for (let i = 0; i * stride < cloud.length; i++) {
     // Offset alternate samples so periodic shapes keep all their arms.
     const index = Math.min(cloud.length - 1, Math.floor((i + (i % 3) * .19) * stride));
@@ -220,6 +305,7 @@ function drawDenseParticles(ctx, burst, t, scale, budget) {
     group.trail.lineTo(x + dx, y + dy);
     const dot = clamp(p.size * scale / 230, .7, 2.4);
     group.spark.rect(x + dx - dot / 2, y + dy - dot / 2, dot, dot);
+    sparks.scatter(p, locate, strength);
   }
   ctx.lineWidth = clamp(scale / 655, .66, 1.4);
   for (const {trail, spark, color, strength} of groups.values()) {
@@ -228,6 +314,7 @@ function drawDenseParticles(ctx, burst, t, scale, budget) {
     ctx.stroke(trail);
     ctx.fill(spark);
   }
+  sparks.draw(ctx);
 }
 
 function stars(ctx, width, height, seed, quantity, opacity = 1, crosses = true) {
@@ -429,7 +516,11 @@ export class Sky {
     const seed = Array.from(id).reduce((sum, ch) => (Math.imul(sum, 31) + ch.charCodeAt(0)) >>> 0, 5381);
     const rng = randomFrom(seed);
     const target = .32 + rng() * .36;
-    const height = .323 + rng() * .134;
+    const unicorn = preset.explosion.shape === 'unicorn';
+    const altitude = rng();
+    const height = unicorn ? .465 + altitude * .035
+      : preset.explosion.shape === 'dragon' ? .423 + altitude * .052
+      : .323 + altitude * .134;
     const apparentSize = .92 + rng() * .19;
     const duration = preset.launch.ascentDurationMs / 1000;
     const explosion = preset.explosion;
@@ -458,6 +549,10 @@ export class Sky {
         this.audio.boom(explosion.boomIntensity, (event.x - .5) * 1.65,
           explosion.crackling, i > 0, burstTime);
       }
+    }
+    const roarTime = start + (duration + DRAGON_DELAY) * 1000;
+    if (explosion.shape === 'dragon' && roarTime > clock() - 150) {
+      this.audio.dragonRoar(roarTime, (target - .5) * 1.65, target < .5 ? 1 : -1);
     }
     this.wake();
   }
@@ -607,11 +702,15 @@ export class Sky {
         }
         if (elapsed < 0 || elapsed > BURST_LIFETIME) continue;
         const x = event.x * width, y = event.y * height;
-        const scale = Math.min(height * .92, width * .68) * show.apparentSize;
+        const size = event.explosion.shape === 'unicorn' ? .74 : 1;
+        const scale = Math.min(height * .92, width * .68) * show.apparentSize * size;
         const color = rgb(event.explosion.palette[0]);
         this.lightBurst(x, y, elapsed, scale, color, event.explosion.boomIntensity, crowded);
         const burst = {...event, x, y};
-        if (crowded) drawDenseParticles(ctx, burst, elapsed * BLOOM_SPEED, scale, budget);
+        if (event.explosion.shape === 'dragon') {
+          drawDragonParticles(ctx, burst, elapsed, scale, width, height,
+            crowded ? Math.max(85, budget) : burst.particles.length);
+        } else if (crowded) drawDenseParticles(ctx, burst, elapsed * BLOOM_SPEED, scale, budget);
         else drawParticles(ctx, burst, elapsed * BLOOM_SPEED, scale);
       }
     }
