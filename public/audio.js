@@ -226,7 +226,7 @@ export class FireworkAudio {
     return () => bus.gain.setTargetAtTime(SILENCE, c.currentTime, .036);
   }
 
-  whistle(config, startMs, role) {
+  whistle(config, startMs, role, {gain = 1, pan = 0} = {}) {
     if (!this.enabled) return;
     const c = this.context;
     const whole = config.ascentDurationMs / 1000;
@@ -236,12 +236,17 @@ export class FireworkAudio {
     if (elapsed >= length - .025) return;
     const start = c.currentTime + Math.max(0, (startMs - clock()) / 1000);
     const sample = this.samples.get('launch');
+    const output = pan ? c.createStereoPanner() : this.master;
+    if (output !== this.master) {
+      output.pan.value = clamp(pan, -.8, .8);
+      output.connect(this.master);
+    }
     const side = t => {
       const angle = clamp(t / fade) * Math.PI / 2;
-      if (role === 'pad') return Math.cos(angle);
-      return role === 'local' ? 1 : Math.sin(angle);
+      if (role === 'pad') return gain * Math.cos(angle);
+      return role === 'local' ? gain : gain * Math.sin(angle);
     };
-    if (sample) this.launchSample(sample, start, whole, elapsed, length, side);
+    if (sample) this.launchSample(sample, start, whole, elapsed, length, side, output);
     const osc = c.createOscillator();
     const overtone = c.createOscillator();
     const vibrato = c.createOscillator();
@@ -267,7 +272,7 @@ export class FireworkAudio {
     osc.connect(filteredTone);
     overtone.connect(harmonic).connect(filteredTone);
     filteredTone.connect(amp);
-    amp.connect(this.master);
+    amp.connect(output);
     const air = c.createBufferSource();
     air.buffer = this.noiseBuffer;
     air.loop = true;
@@ -295,8 +300,8 @@ export class FireworkAudio {
     if (!sample && elapsed < .26) {
       // The filtered pressure pulse trails the launch sound as the rocket recedes.
       const plume = c.createGain();
-      plume.gain.value = role === 'tv' ? .17 : 1;
-      plume.connect(this.master);
+      plume.gain.value = gain * (role === 'tv' ? .17 : 1);
+      plume.connect(output);
       this.noise('bandpass', 530, .66, .32, .23, start, plume, .006)
         .source.addEventListener('ended', () => plume.disconnect(), {once: true});
     }
@@ -304,9 +309,12 @@ export class FireworkAudio {
       oscillator.start(start);
       oscillator.stop(start + length - elapsed);
     }
+    if (output !== this.master) {
+      osc.addEventListener('ended', () => output.disconnect(), {once: true});
+    }
   }
 
-  launchSample(sample, start, flight, elapsed, end, side) {
+  launchSample(sample, start, flight, elapsed, end, side, output) {
     const c = this.context;
     // Keep a short real launch transient at natural speed. Longer takes can
     // follow the individual rocket's flight time without pitching far up or down.
@@ -318,7 +326,7 @@ export class FireworkAudio {
     const cutoff = t => 1400 + 7800 * Math.exp(-t * .91);
     filter.frequency.setValueAtTime(cutoff(elapsed), start);
     filter.frequency.exponentialRampToValueAtTime(cutoff(stop), start + stop - elapsed);
-    const mix = this.levelNode(SILENCE);
+    const mix = this.levelNode(SILENCE, output);
     filter.connect(mix);
     const curve = Float32Array.from({length: 100}, (_, i) => {
       const t = elapsed + i / 99 * (stop - elapsed);
@@ -407,11 +415,12 @@ export class FireworkAudio {
     return source;
   }
 
-  dragonRoar(startMs, pan, direction) {
+  dragonRoar(startMs, pan, direction, massive = false) {
     if (!this.enabled) return;
     const c = this.context;
     const time = c.currentTime + Math.max(0, (startMs - clock()) / 1000);
-    const duration = 1.82;
+    const duration = massive ? 2.55 : 1.82;
+    const weight = massive ? .72 : 1;
     const panner = c.createStereoPanner();
     panner.pan.setValueAtTime(clamp(pan, -.8, .8), time);
     panner.pan.linearRampToValueAtTime(direction * .92, time + duration);
@@ -419,27 +428,32 @@ export class FireworkAudio {
     const mouth = c.createBiquadFilter();
     mouth.type = 'bandpass';
     mouth.Q.value = 1.65;
-    mouth.frequency.setValueAtTime(370, time);
-    mouth.frequency.exponentialRampToValueAtTime(780, time + .34);
-    mouth.frequency.exponentialRampToValueAtTime(290, time + duration);
+    mouth.frequency.setValueAtTime(370 * weight, time);
+    mouth.frequency.exponentialRampToValueAtTime(780 * weight, time + (massive ? .43 : .34));
+    mouth.frequency.exponentialRampToValueAtTime(290 * weight, time + duration);
     const voice = c.createOscillator();
     voice.type = 'sawtooth';
-    voice.frequency.setValueAtTime(67, time);
-    voice.frequency.exponentialRampToValueAtTime(102, time + .32);
-    voice.frequency.exponentialRampToValueAtTime(39, time + duration);
+    voice.frequency.setValueAtTime(67 * weight, time);
+    voice.frequency.exponentialRampToValueAtTime(102 * weight, time + (massive ? .43 : .32));
+    voice.frequency.exponentialRampToValueAtTime(39 * weight, time + duration);
     const flutter = c.createOscillator();
-    flutter.frequency.value = 23;
+    flutter.frequency.value = massive ? 18 : 23;
     const depth = c.createGain();
-    depth.gain.value = 7.5;
+    depth.gain.value = massive ? 11 : 7.5;
     flutter.connect(depth).connect(voice.frequency);
     const level = this.levelNode(SILENCE, panner);
     level.gain.setValueAtTime(SILENCE, time);
-    level.gain.linearRampToValueAtTime(.38, time + .205);
-    level.gain.linearRampToValueAtTime(.31, time + .78);
+    level.gain.linearRampToValueAtTime(massive ? .66 : .38, time + .205);
+    level.gain.linearRampToValueAtTime(massive ? .57 : .31, time + (massive ? 1.02 : .78));
     level.gain.exponentialRampToValueAtTime(SILENCE, time + duration);
     voice.connect(mouth).connect(level);
     this.noise('bandpass', 740, .85, 1.78, .65, time + .035, panner, .12);
     this.noise('bandpass', 1740, .85, 1.43, .21, time + .12, panner, .11);
+    if (massive) {
+      this.noise('bandpass', 385, .73, 2.37, 1.26, time + .055, panner, .14);
+      this.noise('bandpass', 910, .61, 2.13, .71, time + .12, panner, .17);
+      this.tone('triangle', 94, 43, 1.96, .41, time + .067, panner);
+    }
     for (const oscillator of [voice, flutter]) {
       oscillator.start(time);
       oscillator.stop(time + duration);

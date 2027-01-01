@@ -103,6 +103,7 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
   display: grid;
   position: relative;
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   height: var(--shelf-height);
   padding: 0 clamp(2px, 1.4vw, 18px) clamp(6px, 1.6vw, 14px);
   background:
@@ -114,6 +115,14 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
 .shelf:has(> :nth-child(2):last-child) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding-inline: 21%;
+}
+.shelf:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-inline: 14%;
+}
+.shelf:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-inline: 8%;
 }
 .shelf::after {
   content: "";
@@ -132,6 +141,7 @@ p { line-height: 1.5; color: var(--muted); margin: .6rem 0; }
   position: relative;
   height: 100%;
   min-width: 0;
+  min-height: 0;
   padding: 0;
   background: transparent;
   border: 0;

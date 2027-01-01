@@ -18,7 +18,14 @@ const wrappers = [
   ['#ce685d', '#fff2c7', '#733f49', 'grid', tr('Coral checkered rocket', 'Korallenrote Rakete mit Karos')],
   ['#b86b54', '#ffd69a', '#66413b', 'grid', tr('Firework battery in a rust-colored box', 'Feuerwerksbatterie in einer rotbraunen Schachtel')],
   ['#56876b', '#efc175', '#304d40', 'grid', tr('Green dragon rocket', 'Grüne Drachenrakete')],
-  ['#a575b8', '#ffe1fb', '#5a4579', 'band', tr('Pastel unicorn rocket', 'Pastellfarbene Einhornrakete')]
+  ['#a575b8', '#ffe1fb', '#5a4579', 'band', tr('Pastel unicorn rocket', 'Pastellfarbene Einhornrakete')],
+  ['#7252ae', '#ffd6f8', '#372050', 'dots', tr('Purple butterfly rocket with patterned wings', 'Violette Schmetterlingsrakete mit gemusterten Flügeln')],
+  ['#bc5928', '#ffc069', '#532e37', 'band', tr('Orange screwdriver rocket with a silver tip', 'Orangefarbene Schraubendreherrakete mit silberner Spitze')],
+  ['#429066', '#ecda7d', '#2c5948', 'grid', tr('Green turtle rocket with a golden shell', 'Grüne Schildkrötenrakete mit goldenem Panzer')],
+  ['#849bad', '#ffe398', '#445666', 'dash', tr('Cockatiel rocket with a yellow crest and orange cheeks', 'Nymphensittich-Rakete mit gelber Haube und orangefarbenen Wangen')],
+  ['#bc4633', '#ffb754', '#702e37', 'band', tr('Red rocket with a flame-shaped cap', 'Rote Rakete mit einer Flamme als Spitze')],
+  ['#5a91b4', '#b6eafb', '#345776', 'dash', tr('Silver-blue shark rocket with a dorsal fin', 'Silberblaue Hai-Rakete mit Rückenflosse')],
+  ['#793981', '#ffb484', '#301a44', 'grid', tr('Purple monster rocket with horns and glowing eyes', 'Violette Monster-Rakete mit Hörnern und leuchtenden Augen')]
 ];
 
 export function wrapper(index) {
@@ -267,6 +274,392 @@ function creatureRocket(ctx, style, dragon) {
   ctx.fillRect(10, -88, 1.5, 1.5);
 }
 
+function butterflyRocket(ctx, style) {
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    const wing = ctx.createLinearGradient(2, -60, 41, -96);
+    wing.addColorStop(0, '#f89de0');
+    wing.addColorStop(.55, '#9e77ed');
+    wing.addColorStop(1, '#66cced');
+    ctx.fillStyle = wing;
+    ctx.strokeStyle = '#edd7fb';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(6, -64);
+    ctx.bezierCurveTo(13, -96, 43, -111, 44, -91);
+    ctx.quadraticCurveTo(47, -79, 32, -68);
+    ctx.quadraticCurveTo(44, -52, 33, -42);
+    ctx.quadraticCurveTo(17, -31, 7, -55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#f9c9f8';
+    ctx.beginPath();
+    ctx.moveTo(9, -64);
+    ctx.quadraticCurveTo(22, -78, 35, -89);
+    ctx.moveTo(13, -60);
+    ctx.quadraticCurveTo(24, -61, 32, -52);
+    ctx.stroke();
+    for (const [x, y, radius] of [[34, -88, 5], [28, -50, 3.4]]) {
+      ctx.fillStyle = '#fff2ac';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#4c3778';
+      ctx.beginPath();
+      ctx.arc(x, y, radius * .57, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-13, -78, 26, 78, 8);
+  ctx.clip();
+  paper(ctx, -13, -78, 26, 78, style);
+  ctx.restore();
+  ctx.fillStyle = '#f6c6e8';
+  ctx.beginPath();
+  ctx.ellipse(0, -77, 12, 16, 0, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd8ef';
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * 3, -86);
+    ctx.quadraticCurveTo(side * 5, -103, side * 13, -107);
+    ctx.stroke();
+  }
+}
+
+function screwdriverRocket(ctx, style) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-24, -65, 48, 65, 13);
+  ctx.clip();
+  paper(ctx, -24, -65, 48, 65, style);
+  ctx.fillStyle = '#522f3a';
+  for (const x of [-16, -6, 6, 16]) {
+    ctx.beginPath();
+    ctx.roundRect(x - 1.8, -54, 3.6, 43, 1.8);
+    ctx.fill();
+  }
+  ctx.restore();
+  const metal = ctx.createLinearGradient(-10, 0, 10, 0);
+  metal.addColorStop(0, '#5e6787');
+  metal.addColorStop(.45, '#ecf6ff');
+  metal.addColorStop(1, '#869aaf');
+  ctx.fillStyle = metal;
+  ctx.beginPath();
+  ctx.moveTo(-7, -65);
+  ctx.lineTo(-7, -106);
+  ctx.lineTo(-11, -115);
+  ctx.lineTo(-11, -122);
+  ctx.lineTo(11, -122);
+  ctx.lineTo(11, -115);
+  ctx.lineTo(7, -106);
+  ctx.lineTo(7, -65);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function turtleRocket(ctx, style) {
+  const [, light, dark] = style;
+  ctx.fillStyle = '#77cb9e';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    ctx.beginPath();
+    ctx.moveTo(20, -74);
+    ctx.quadraticCurveTo(32, -98, 42, -89);
+    ctx.quadraticCurveTo(44, -80, 29, -63);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(20, -28);
+    ctx.quadraticCurveTo(35, -31, 37, -14);
+    ctx.quadraticCurveTo(35, -5, 23, -13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.ellipse(0, -103, 14, 17, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#193b38';
+  for (const x of [-5, 5]) {
+    ctx.beginPath();
+    ctx.arc(x, -111, 2.1, 0, TAU);
+    ctx.fill();
+  }
+
+  const shell = ctx.createLinearGradient(-24, -77, 26, -15);
+  shell.addColorStop(0, '#d7e58c');
+  shell.addColorStop(.51, '#819d51');
+  shell.addColorStop(1, '#3c6647');
+  ctx.fillStyle = shell;
+  ctx.strokeStyle = '#e5c777';
+  ctx.beginPath();
+  ctx.ellipse(0, -51, 29, 42, 0, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = light;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -73);
+  ctx.lineTo(13, -65);
+  ctx.lineTo(14, -48);
+  ctx.lineTo(0, -39);
+  ctx.lineTo(-14, -48);
+  ctx.lineTo(-13, -65);
+  ctx.closePath();
+  ctx.moveTo(0, -73);
+  ctx.lineTo(0, -89);
+  ctx.moveTo(13, -65);
+  ctx.lineTo(25, -68);
+  ctx.moveTo(14, -48);
+  ctx.lineTo(27, -42);
+  ctx.moveTo(0, -39);
+  ctx.lineTo(0, -15);
+  ctx.moveTo(-14, -48);
+  ctx.lineTo(-27, -42);
+  ctx.moveTo(-13, -65);
+  ctx.lineTo(-25, -68);
+  ctx.stroke();
+}
+
+function cockatielRocket(ctx, style) {
+  const [, light, dark] = style;
+  ctx.fillStyle = '#6f8ea5';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-10, -63);
+  ctx.quadraticCurveTo(-40, -59, -35, -36);
+  ctx.quadraticCurveTo(-31, -15, -16, -24);
+  ctx.lineTo(0, -58);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-22, -72, 43, 69, 13);
+  ctx.clip();
+  paper(ctx, -22, -72, 43, 69, style);
+  ctx.restore();
+  ctx.fillStyle = '#f1f2ea';
+  ctx.beginPath();
+  ctx.ellipse(-11, -42, 6, 21, .22, 0, TAU);
+  ctx.fill();
+
+  ctx.fillStyle = light;
+  ctx.beginPath();
+  ctx.moveTo(-7, -96);
+  ctx.quadraticCurveTo(-11, -116, -29, -125);
+  ctx.quadraticCurveTo(-9, -124, 2, -105);
+  ctx.quadraticCurveTo(0, -126, -12, -136);
+  ctx.quadraticCurveTo(7, -130, 12, -104);
+  ctx.quadraticCurveTo(14, -119, 8, -127);
+  ctx.quadraticCurveTo(24, -117, 18, -96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(2, -85, 23, 23, -.15, 0, TAU);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#e8b99a';
+  ctx.beginPath();
+  ctx.moveTo(24, -87);
+  ctx.quadraticCurveTo(41, -81, 28, -72);
+  ctx.lineTo(23, -78);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f67a56';
+  ctx.beginPath();
+  ctx.arc(9, -79, 6.5, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#242331';
+  ctx.beginPath();
+  ctx.arc(12, -91, 2.9, 0, TAU);
+  ctx.fill();
+}
+
+function flameRocket(ctx, style) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-22, -72, 44, 72, 8);
+  ctx.clip();
+  paper(ctx, -22, -72, 44, 72, style);
+  ctx.restore();
+
+  const fire = ctx.createLinearGradient(0, -135, 0, -68);
+  fire.addColorStop(0, '#ff7647');
+  fire.addColorStop(.58, '#e05237');
+  fire.addColorStop(1, '#ffb14f');
+  ctx.fillStyle = fire;
+  ctx.strokeStyle = '#ffbd79';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-26, -76);
+  ctx.bezierCurveTo(-40, -94, -21, -103, -17, -114);
+  ctx.quadraticCurveTo(-20, -98, -10, -95);
+  ctx.bezierCurveTo(-13, -114, 5, -119, 1, -136);
+  ctx.bezierCurveTo(22, -126, 14, -110, 22, -102);
+  ctx.quadraticCurveTo(26, -107, 27, -114);
+  ctx.bezierCurveTo(41, -96, 38, -79, 24, -72);
+  ctx.quadraticCurveTo(2, -65, -26, -76);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffe3a2';
+  ctx.beginPath();
+  ctx.moveTo(-12, -74);
+  ctx.bezierCurveTo(-21, -90, 2, -96, 2, -112);
+  ctx.bezierCurveTo(18, -102, 9, -91, 20, -85);
+  ctx.quadraticCurveTo(16, -69, -12, -74);
+  ctx.fill();
+}
+
+function sharkRocket(ctx, style) {
+  const [, light, dark] = style;
+  ctx.fillStyle = '#467b9e';
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-14, -71);
+  ctx.quadraticCurveTo(-31, -88, -43, -81);
+  ctx.quadraticCurveTo(-36, -65, -18, -52);
+  ctx.moveTo(13, -38);
+  ctx.quadraticCurveTo(32, -40, 35, -23);
+  ctx.quadraticCurveTo(28, -23, 16, -18);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-22, -72, 43, 69, 13);
+  ctx.clip();
+  paper(ctx, -22, -72, 43, 69, style);
+  ctx.fillStyle = '#edf3e6';
+  ctx.beginPath();
+  ctx.ellipse(14, -38, 9, 29, -.09, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = light;
+  ctx.beginPath();
+  ctx.moveTo(-21, -67);
+  ctx.quadraticCurveTo(-29, -85, -11, -99);
+  ctx.quadraticCurveTo(7, -114, 29, -110);
+  ctx.quadraticCurveTo(36, -104, 31, -97);
+  ctx.lineTo(22, -87);
+  ctx.quadraticCurveTo(17, -78, 20, -69);
+  ctx.quadraticCurveTo(1, -60, -21, -67);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = dark;
+  ctx.beginPath();
+  ctx.arc(11, -98, 3.2, 0, TAU);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(30, -94);
+  ctx.quadraticCurveTo(19, -94, 12, -86);
+  ctx.stroke();
+  ctx.fillStyle = '#fff4d8';
+  ctx.beginPath();
+  ctx.moveTo(20, -91);
+  ctx.lineTo(23, -84);
+  ctx.lineTo(25, -93);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 1.15;
+  for (const x of [-10,-5,0]) {
+    ctx.beginPath();
+    ctx.moveTo(x, -87);
+    ctx.quadraticCurveTo(x + 4, -81, x, -75);
+    ctx.stroke();
+  }
+}
+
+function monsterRocket(ctx, style) {
+  const [ink, light, dark] = style;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-24, -77, 48, 77, 8);
+  ctx.clip();
+  paper(ctx, -24, -77, 48, 77, style);
+  ctx.restore();
+
+  ctx.fillStyle = light;
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 2.2;
+  for (const sign of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(sign * 13, -93);
+    ctx.quadraticCurveTo(sign * 12, -117, sign * 33, -130);
+    ctx.quadraticCurveTo(sign * 26, -115, sign * 34, -95);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.moveTo(-27, -99);
+  ctx.quadraticCurveTo(0, -113, 27, -99);
+  ctx.lineTo(32, -82);
+  ctx.lineTo(27, -62);
+  ctx.quadraticCurveTo(0, -47, -27, -62);
+  ctx.lineTo(-32, -82);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffd960';
+  for (const sign of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(sign * 5, -81);
+    ctx.lineTo(sign * 23, -92);
+    ctx.quadraticCurveTo(sign * 24, -76, sign * 5, -81);
+    ctx.fill();
+  }
+  ctx.fillStyle = dark;
+  ctx.beginPath();
+  ctx.ellipse(0, -64, 18, 8.5, 0, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#fff0d4';
+  for (const x of [-12, 6]) {
+    ctx.beginPath();
+    ctx.moveTo(x, -70);
+    ctx.lineTo(x + 2.5, -61);
+    ctx.lineTo(x + 6, -70);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+const shapedRockets = {
+  dragon: (ctx, style) => creatureRocket(ctx, style, true),
+  unicorn: (ctx, style) => creatureRocket(ctx, style, false),
+  butterfly: butterflyRocket,
+  screwdriver: screwdriverRocket,
+  turtle: turtleRocket,
+  cockatiel: cockatielRocket,
+  flame: flameRocket,
+  shark: sharkRocket,
+  monster: monsterRocket
+};
+
 export function drawFirework(ctx, x, y, size, angle, preset) {
   const style = wrapper(preset.wrapperIndex);
   const [ink, highlight, shade] = style;
@@ -313,9 +706,10 @@ export function drawFirework(ctx, x, y, size, angle, preset) {
     stick.addColorStop(.45, '#e1b779');
     stick.addColorStop(1, '#83533a');
     ctx.fillStyle = stick;
-    if (preset.explosion.shape === 'dragon' || preset.explosion.shape === 'unicorn') {
+    const shaped = shapedRockets[preset.explosion.shape];
+    if (shaped) {
       ctx.fillRect(-3, -9, 6, 95);
-      creatureRocket(ctx, style, preset.explosion.shape === 'dragon');
+      shaped(ctx, style);
       ctx.restore();
       return;
     }
@@ -376,8 +770,8 @@ export function drawFirework(ctx, x, y, size, angle, preset) {
 export function shelfArt(canvas, preset) {
   fitCanvas(canvas, (ctx, width, height) => {
     const battery = preset.category === 'batterie';
-    const scale = Math.min(height / (battery ? 104 : preset.wrapperIndex >= 15 ? 233 : 221), width / (battery ? 124 : 93));
-    const angle = battery ? 0 : [-.12, .10, -.04, .13, -.09, .04, -.11, .13, -.06, -.05, 0, .08, -.04, .11, 0, -.07, .08][preset.wrapperIndex];
+    const scale = Math.min(height / (battery ? 104 : shapedRockets[preset.explosion.shape] ? 239 : 221), width / (battery ? 124 : 93));
+    const angle = battery ? 0 : [-.12, .10, -.04, .13, -.09, .04, -.11, .13, -.06, -.05, 0, .08, -.04, .11, 0, -.07, .08, .03, -.06, -.06, .08, -.04, .10, -.05][preset.wrapperIndex];
     const x = width * .5;
     const floor = height * .95;
     const shadow = ctx.createRadialGradient(x, 0, 0, x, 0, Math.max(12, width * .38));

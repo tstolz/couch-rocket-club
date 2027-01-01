@@ -1,6 +1,7 @@
 import {clock, get, Link, presetsReady} from './core.js';
 import {FireworkAudio} from './audio.js';
 import {Sky} from './sky.js';
+import {flyingFormations} from './creatures.js';
 import {paintQR} from './qr.js';
 import {tr} from './i18n.js';
 import {fullscreenButton} from './fullscreen.js';
@@ -58,13 +59,13 @@ fetch('/connection.json').then(response => response.json()).then(({padUrls}) => 
   joinUrl(preferred);
 }).catch(() => {});
 
-function launch(preset, start, id, role) {
+function launch(preset, start, id, role, target) {
   if (!preset) return;
   if (!hasLaunched) {
     hasLaunched = true;
     visibility();
   }
-  sky.add(preset, start, id, role);
+  return sky.add(preset, start, id, role, target);
 }
 
 link.addEventListener('LAUNCH_ROCKET', async ({detail}) => {
@@ -92,15 +93,52 @@ document.addEventListener('keydown', event => {
   if (event.code === 'KeyH') { hudVisible = !hudVisible; visibility(); }
 });
 
-get('finale').addEventListener('click', async () => {
+function waitUntil(time) {
+  return new Promise(resolve => setTimeout(resolve, Math.max(0, time - clock())));
+}
+
+const finaleButton = get('finale');
+finaleButton.addEventListener('click', async () => {
   if (finaleRunning) return;
   finaleRunning = true;
-  const button = get('finale');
-  button.disabled = true;
-  const [presets] = await Promise.all([presetsReady, audio.waitForUnlock()]);
-  const sequence = ['gold', 'red', 'aurora', 'silver', 'spiral', 'willow', 'confetti', 'finale'];
-  sequence.forEach((id, i) => setTimeout(() => {
-    launch(presets.find(p => p.id === id), clock() + 90, link.requestId(), 'local');
-  }, i * 1050));
-  setTimeout(() => { finaleRunning = false; button.disabled = false; }, 14500);
+  finaleButton.disabled = true;
+  try {
+    const [presets] = await Promise.all([presetsReady, audio.waitForUnlock()]);
+    const byId = new Map(presets.map(preset => [preset.id, preset]));
+    const opening = [
+      'gold', 'red', 'aurora', 'silver', 'spiral', 'willow', 'confetti',
+      'unicorn', 'screwdriver', 'flame', 'turtle', 'cockatiel', 'shark', 'monster'
+    ];
+    const lead = 90;
+    let openingCue = clock() + lead;
+    let openingEnd = openingCue;
+
+    for (const id of opening) {
+      await waitUntil(openingCue - lead);
+      const cue = Math.max(openingCue, clock() + lead);
+      const end = launch(byId.get(id), cue, link.requestId(), 'local');
+      openingEnd = Math.max(openingEnd, end);
+      openingCue = cue + 980;
+    }
+
+    const butterfly = byId.get('butterfly');
+    // Let the last sparks fade during the butterfly's climb. After it opens,
+    // keep the sky clear until each creature has flown out of the picture.
+    let nextCue = openingEnd - butterfly.launch.ascentDurationMs + 180;
+    for (const preset of [butterfly, byId.get('dragon')]) {
+      await waitUntil(nextCue - lead);
+      const cue = Math.max(nextCue, clock() + lead);
+      launch(preset, cue, link.requestId(), 'local', .50);
+      nextCue = cue + preset.launch.ascentDurationMs + flyingFormations[preset.explosion.shape].end * 1000 + 240;
+    }
+
+    await waitUntil(nextCue - lead);
+    const batteryStart = Math.max(nextCue, clock() + lead);
+    const leftEnd = launch(byId.get('crackle'), batteryStart, link.requestId(), 'local', .32);
+    const rightEnd = launch(byId.get('finale'), batteryStart, link.requestId(), 'local', .68);
+    await waitUntil(Math.max(leftEnd, rightEnd));
+  } finally {
+    finaleRunning = false;
+    finaleButton.disabled = false;
+  }
 });

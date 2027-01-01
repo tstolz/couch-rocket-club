@@ -129,10 +129,12 @@ function selectFirework(preset) {
   window.scrollTo(0, 0);
 }
 
-for (let offset = 0; offset < presets.length; offset += 5) {
+for (let offset = 0; offset < presets.length;) {
+  const remaining = presets.length - offset;
+  const rowSize = remaining === 6 || remaining === 7 ? remaining - 3 : Math.min(5, remaining);
   const shelf = document.createElement('div');
   shelf.className = 'shelf';
-  for (const preset of presets.slice(offset, offset + 5)) {
+  for (const preset of presets.slice(offset, offset + rowSize)) {
     const object = document.createElement('button');
     object.type = 'button';
     object.className = 'shelf-firework';
@@ -146,4 +148,5 @@ for (let offset = 0; offset < presets.length; offset += 5) {
     shelfArt(art, preset);
   }
   shelves.append(shelf);
+  offset += rowSize;
 }
